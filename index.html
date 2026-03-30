@@ -1,192 +1,258 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ReadScore — Readability Analytics</title>
   <meta name="description" content="Paste any documentation text and get an instant readability report: Flesch-Kincaid scores, grade level, complexity analysis, and sentence-level highlighting." />
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+
+  <!-- Apply saved theme before first paint -->
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('rs-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
 
-  <!-- Background grid -->
-  <div class="bg-grid" aria-hidden="true"></div>
+  <!-- ░░ HEADER ░░ -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
 
-  <div class="app-wrapper">
-
-    <!-- ── HEADER ── -->
-    <header class="site-header">
-      <div class="header-inner">
-        <div class="brand">
-          <div class="brand-icon__shield" aria-hidden="true">
-            <!-- Book / readability icon -->
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-            </svg>
-          </div>
-          <div>
-            <div class="brand-name">Read<span class="brand-accent">Score</span></div>
-            <div class="brand-tagline">Readability Analytics for Technical Documentation</div>
-          </div>
-        </div>
-        <div class="header-meta">
-          <span class="meta-badge">v0.0</span>
-          <span class="meta-badge meta-badge--outline">BETA</span>
-        </div>
-      </div>
-    </header>
-
-    <!-- ── MAIN ── -->
-    <main class="main-content">
-
-      <!-- ── LEFT COLUMN: Input ── -->
-      <div class="input-column">
-        <div class="section-header">
-          <h2 class="section-title">
-            <span class="section-title__number">01</span>
-            Paste Your Text
-          </h2>
-          <p class="section-desc">Any documentation, article, or technical text — min. 1 sentence.</p>
-        </div>
-
-        <div class="textarea-wrapper">
-          <textarea
-            id="doc-input"
-            class="doc-textarea"
-            placeholder="Paste your documentation here…&#10;&#10;Example: The system utilizes a sophisticated algorithmic approach to facilitate the optimization of performance parameters across the entirety of the computational infrastructure."
-            aria-label="Documentation text input"
-            spellcheck="false"
-          ></textarea>
-          <div class="textarea-footer">
-            <span class="char-count" id="char-count" aria-live="polite">0 words</span>
-            <span class="textarea-hint-text">Ctrl + Enter to analyze</span>
-          </div>
-        </div>
-
-        <!-- Controls -->
-        <div class="controls-bar">
-          <button id="analyze-btn" class="btn btn--primary" aria-label="Analyze text readability">
-            <span class="btn__icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-              </svg>
-            </span>
-            <span class="btn__label">Analyze</span>
-          </button>
-
-          <div class="controls-divider" aria-hidden="true"></div>
-
-          <button id="sample-btn" class="btn btn--ghost" aria-label="Load sample text">
-            <span class="btn__icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-                <polyline points="10 9 9 9 8 9"/>
-              </svg>
-            </span>
-            Sample
-          </button>
-
-          <button id="clear-btn" class="btn btn--ghost" aria-label="Clear all content">
-            <span class="btn__icon" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                <path d="M10 11v6"/><path d="M14 11v6"/>
-              </svg>
-            </span>
-            Clear
-          </button>
-        </div>
-
-        <!-- Stats bar (populated by app.js) -->
-        <div class="stats-bar" id="stats-bar" data-state="empty" role="region" aria-label="Analysis summary" aria-live="polite">
-          <div class="stats-bar__empty-state" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Analysis results will appear here
-          </div>
-          <div class="stats-grid" id="stats-grid"></div>
-          <div class="stats-bar__score" id="score-block"></div>
-        </div>
-
-        <!-- Legend -->
-        <div class="legend" role="note" aria-label="Colour legend for complexity highlighting">
-          <span class="legend__title">Legend</span>
-          <ul class="legend__list">
-            <li class="legend__item">
-              <span class="legend__swatch legend__swatch--passive" aria-hidden="true"></span>
-              Flesch Grade
-            </li>
-            <li class="legend__item">
-              <span class="legend__swatch legend__swatch--complex" aria-hidden="true"></span>
-              Complex sentence
-            </li>
-            <li class="legend__item">
-              <span class="legend__swatch legend__swatch--jargon" aria-hidden="true"></span>
-              High complexity
-            </li>
-          </ul>
+      <div class="brand">
+        <svg class="brand-shield" width="28" height="28" viewBox="0 0 32 32"
+             fill="none" aria-hidden="true">
+          <path d="M16 3L4 8v8c0 6.627 5.152 11.95 12 13 6.848-1.05 12-6.373 12-13V8L16 3z"
+                class="shield-bg" stroke-width="1.5"/>
+          <!-- Book icon inside shield -->
+          <path d="M11 11h4v8h-4z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.7"/>
+          <path d="M17 13h3M17 16h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+        <div class="brand-text">
+          <h1 class="brand-name">ReadScore</h1>
+          <p class="brand-tagline">Readability Analytics for Technical Documentation</p>
         </div>
       </div>
 
-      <!-- ── RIGHT COLUMN: Results ── -->
-      <div class="results-column">
-        <div class="section-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
-          <div>
-            <h2 class="section-title">
-              <span class="section-title__number">02</span>
-              Readability Report
-            </h2>
-            <p class="section-desc">Metrics, meters, and sentence-level complexity highlights.</p>
-          </div>
-          <button id="download-btn" class="btn btn--download" disabled aria-label="Download report as text file">
-            <span class="btn__icon" aria-hidden="true">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-            </span>
-            Export
-          </button>
-        </div>
+      <div class="header-right">
+        <button id="version-tag" class="version-tag" type="button"
+                aria-controls="changelog-panel" aria-expanded="false">v0.0</button>
 
-        <!-- Meters panel (populated by app.js) -->
-        <div class="results-panel" id="results-panel" tabindex="0" role="region" aria-label="Readability analysis results" aria-live="polite">
-          <div class="results-output" id="results-output"></div>
-          <div class="results-panel__empty" id="empty-state" aria-hidden="true">
-            <div class="empty-illustration">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.4">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-              </svg>
-            </div>
-            <p class="empty-title">No analysis yet</p>
-            <p class="empty-subtitle">Paste your text on the left and click <strong>Analyze</strong> to see your readability scores.</p>
-          </div>
+        <button id="theme-toggle" class="btn btn--icon"
+                type="button" aria-label="Toggle light/dark mode">
+          <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"
+                  stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="theme-toggle-label label-dark">Dark</span>
+          <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.75"/>
+            <line x1="12" y1="2"  x2="12" y2="4"  stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            <line x1="12" y1="20" x2="12" y2="22" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            <line x1="2"  y1="12" x2="4"  y2="12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            <line x1="20" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            <line x1="4.22"  y1="4.22"  x2="5.64"  y2="5.64"  stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            <line x1="4.22"  y1="19.78" x2="5.64"  y2="18.36" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            <line x1="18.36" y1="5.64"  x2="19.78" y2="4.22"  stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+          <span class="theme-toggle-label label-light">Light</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ░░ MAIN ░░ -->
+  <main class="app-shell" role="main">
+
+    <!-- ── LEFT: INPUT PANE ── -->
+    <section class="pane pane--input" aria-labelledby="input-heading">
+
+      <div class="pane-header">
+        <h2 id="input-heading" class="pane-title">
+          <span class="pane-step">01</span>
+          Paste your documentation
+        </h2>
+        <div class="char-counter" aria-live="polite" aria-atomic="true">
+          <span id="char-count">0</span> words
         </div>
       </div>
 
-    </main>
+      <textarea
+        id="doc-input"
+        class="doc-textarea"
+        aria-label="Documentation text input"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        placeholder="Paste your documentation here…"
+      ></textarea>
 
-    <!-- ── FOOTER ── -->
-    <footer class="app-footer">
-      <p class="footer-copy">ReadScore © 2026 (by Luke Pekala).</p>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="https://github.com" class="footer-link" target="_blank" rel="noopener">GitHub</a>
-        <a href="#" class="footer-link">Flesch-Kincaid formula</a>
-      </nav>
-    </footer>
+      <div class="input-actions">
+        <button id="analyze-btn" class="btn btn--primary" type="button"
+                aria-label="Analyze text readability">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Analyze
+        </button>
+        <button id="sample-btn" class="btn btn--ghost" type="button"
+                aria-label="Load sample text">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Sample
+        </button>
+        <button id="clear-btn" class="btn btn--ghost" type="button"
+                aria-label="Clear input and results">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+            <line x1="1" y1="1" x2="10" y2="10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="10" y1="1" x2="1" y2="10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Clear
+        </button>
+        <span class="drop-hint" aria-hidden="true">Ctrl + Enter to analyze</span>
+      </div>
 
-  </div><!-- /app-wrapper -->
+    </section>
+
+    <!-- ── RIGHT: OUTPUT PANE ── -->
+    <section class="pane pane--output" aria-labelledby="results-heading">
+
+      <div class="pane-header">
+        <h2 id="results-heading" class="pane-title">
+          <span class="pane-step">02</span>
+          Readability report
+        </h2>
+        <button id="export-btn" class="btn btn--ghost btn--copy" type="button"
+                aria-label="Export report as text file" hidden>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="7 10 12 15 17 10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+          Export
+        </button>
+      </div>
+
+      <!-- Stats bar — 4 key metrics -->
+      <div id="stats-bar" role="status" aria-live="polite"
+           aria-atomic="true" aria-label="Readability summary">
+        <div class="stat stat--ease">
+          <span class="stat-value" id="stat-ease">—</span>
+          <span class="stat-label">Reading Ease</span>
+        </div>
+        <div class="stat stat--grade">
+          <span class="stat-value" id="stat-grade">—</span>
+          <span class="stat-label">Grade Level</span>
+        </div>
+        <div class="stat stat--words">
+          <span class="stat-value" id="stat-words">—</span>
+          <span class="stat-label">Words</span>
+        </div>
+        <div class="stat stat--complex">
+          <span class="stat-value" id="stat-complex">—</span>
+          <span class="stat-label">Complex %</span>
+        </div>
+      </div>
+
+      <!-- Results panel -->
+      <div id="results-panel" role="region"
+           aria-labelledby="results-heading" aria-live="polite">
+        <div class="results-empty">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+               aria-hidden="true" class="results-empty-icon">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p>Run an analysis to see readability scores and highlighted sentences here.</p>
+        </div>
+      </div>
+
+      <!-- Sentence complexity legend -->
+      <div class="violation-legend" id="violation-legend">
+        <span class="legend-item">
+          <span class="legend-swatch legend-swatch--easy"></span>
+          Easy (70+)
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch legend-swatch--mid"></span>
+          Standard (50–70)
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch legend-swatch--hard"></span>
+          Difficult (30–50)
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch legend-swatch--very-hard"></span>
+          Very hard (&lt;30)
+        </span>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ░░ CHANGELOG PANEL ░░ -->
+  <aside id="changelog-panel" class="changelog-panel" aria-label="Version history" hidden>
+    <div class="changelog-inner">
+      <div class="changelog-header">
+        <span class="changelog-title">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="7" y1="4" x2="7" y2="7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="7" cy="9.5" r="0.6" fill="currentColor"/>
+          </svg>
+          Version history
+        </span>
+        <a class="changelog-gh-link"
+           href="https://github.com/lukepekala1-afk/readscore/releases"
+           target="_blank" rel="noopener noreferrer">
+          View on GitHub
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+            <path d="M2 8L8 2M8 2H4M8 2V6" stroke="currentColor" stroke-width="1.3"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+      <div id="changelog-content" class="changelog-content">
+        <div class="changelog-loading">
+          <span class="changelog-spinner" aria-hidden="true"></span>
+          Loading releases…
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ░░ FOOTER ░░ -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="site-footer-inner">
+      <p>ReadScore &mdash; readability analytics for teams that care about clarity.</p>
+      <button id="changelog-toggle" class="changelog-toggle-btn" type="button"
+              aria-expanded="false" aria-controls="changelog-panel">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"
+             aria-hidden="true" class="changelog-toggle-chevron">
+          <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.4"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        What's new
+      </button>
+    </div>
+  </footer>
 
   <script src="readability.js"></script>
   <script src="app.js"></script>
