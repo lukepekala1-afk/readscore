@@ -1,60 +1,73 @@
 # ReadScore
 
-**Readability analytics for technical documentation.**
+Readability analytics for technical documentation. Paste any text and get an instant Flesch-Kincaid score, grade level, and sentence-by-sentence complexity breakdown.
 
-Paste any text → get instant Flesch-Kincaid scores, animated meters, and sentence-level complexity highlights.
-
-## Features
-
-- Flesch Reading Ease score (0–100)
-- Flesch-Kincaid Grade Level
-- Average sentence length & syllables per word
-- Complex word percentage (3+ syllables)
-- Animated CSS meters with colour-coded thresholds
-- Per-sentence complexity highlighting with tooltips
-- One-click plain-text report export
-- Zero backend — runs entirely in the browser
-
-## Tech Stack
-
-HTML · CSS Animations · Vanilla JavaScript · Flesch-Kincaid algorithms
-
-## Project Structure
-
-```
-readscore/
-├── index.html       ← page structure & layout
-├── style.css        ← design system + meter/highlight styles
-├── readability.js   ← algorithm module (Flesch-Kincaid formulas)
-├── app.js           ← UI logic, rendering, events
-└── README.md
-```
-
-## Usage
-
-1. Open `index.html` in a browser (or use Live Server in VS Code)
-2. Paste your documentation text
-3. Click **Analyze** (or press `Ctrl + Enter`)
-4. Review scores, meters, and highlighted sentences
-
-## Deployment
-
-```bash
-git init
-git add .
-git commit -m "Initial commit: ReadScore complete"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/readscore.git
-git push -u origin main
-```
-
-Then import to [Vercel](https://vercel.com) — Framework: Other, no build step required.
-
-## Portfolio Entry
-
-> **ReadScore | HTML · CSS · JavaScript**
-> "Readability analytics tool implementing Flesch-Kincaid algorithms. Visualises 6 readability metrics with animated CSS meters and highlights the most complex sentences in any pasted text."
+**Live App**
+**[readscore.vercel.app](https://readscore.vercel.app/)**
 
 ---
 
-App D of 26 · Phase 1
+## What It Does
+
+ReadScore analyses any documentation text and returns a full readability report:
+
+- **Flesch Reading Ease** — 0–100 score (higher = easier to read)
+- **Flesch-Kincaid Grade Level** — US school grade required to understand it
+- **Average sentence length** — words per sentence
+- **Average syllables per word** — vocabulary complexity
+- **Complex word %** — percentage of words with 3+ syllables
+- **Sentence-level highlighting** — every sentence colour-coded easy → very hard
+
+Paste your text, click Analyze, and all six metrics render with animated meters. Export the report as a `.txt` file.
+
+---
+
+## Stack
+
+- HTML · CSS · Vanilla JavaScript
+- No frameworks, no build step, no dependencies
+- Deploys as a static site on Vercel
+
+---
+
+## Features
+
+- Six animated readability meters with colour-coded thresholds
+- Sentence-level complexity highlighting with Flesch score tooltips
+- Stats bar — reading ease, grade level, word count, complex word %
+- Export report as a `.txt` file
+- Sample text loader for instant demo
+- Dark / light theme toggle
+- Matches the StyleGuard design system
+
+---
+
+## Part of a 26-App Portfolio
+
+ReadScore is App D of 26 in a Phase 1 portfolio of browser-based documentation tools built with vanilla HTML, CSS, and JavaScript.
+
+| App | Name | Description |
+|-----|------|-------------|
+| A | StyleGuard | Documentation style checker |
+| B | GlossaryKit | Technical glossary manager |
+| C | DocStruct | Documentation template generator |
+| **D** | **ReadScore** | **Readability analytics** |
+| … | … | … |
+
+---
+
+## Local Development
+
+No build step needed. Clone the repo and open `index.html` in a browser, or use Live Server in VS Code.
+
+```bash
+git clone https://github.com/luke-pekala/read-score.git
+cd read-score
+# open index.html or use Live Server
+```
+
+---
+
+## License
+
+MIT
